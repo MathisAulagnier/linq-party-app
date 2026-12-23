@@ -1,0 +1,28 @@
+import type { MissionConstraint } from '../types/index.js';
+
+export const MISSION_CONSTRAINTS: readonly MissionConstraint[] = [
+  { id: 'dangerous', fr: 'Quelque chose de dangereux', en: 'Something dangerous' },
+  { id: 'place', fr: 'Un lieu ou un endroit', en: 'A place or location' },
+  { id: 'verb', fr: 'Un verbe d’action', en: 'An action verb' },
+  { id: 'one_syllable', fr: 'Un mot d’une seule syllabe', en: 'A one-syllable word' },
+  { id: 'noisy', fr: 'Quelque chose qui fait du bruit', en: 'Something that makes noise' },
+  { id: 'pocket', fr: 'Quelque chose qui tient dans une poche', en: 'Something that fits in a pocket' },
+  { id: 'childhood', fr: 'Un souvenir d’enfance', en: 'A childhood memory' },
+  { id: 'cold', fr: 'Quelque chose de froid', en: 'Something cold' },
+  { id: 'hot', fr: 'Quelque chose de chaud', en: 'Something hot' },
+  { id: 'movie', fr: 'Un mot qui évoque un film', en: 'A word tied to a movie' },
+  { id: 'adjective', fr: 'Un adjectif qualificatif', en: 'A descriptive adjective' },
+  { id: 'nature', fr: 'Quelque chose dans la nature', en: 'Something in nature' },
+  { id: 'kitchen', fr: 'Quelque chose dans une cuisine', en: 'Something in a kitchen' },
+  { id: 'fragile', fr: 'Quelque chose de fragile', en: 'Something fragile' },
+  { id: 'round', fr: 'Quelque chose de rond', en: 'Something round' },
+  { id: 'heavy', fr: 'Quelque chose de lourd', en: 'Something heavy' },
+  { id: 'soft', fr: 'Quelque chose de doux', en: 'Something soft' },
+  { id: 'secret', fr: 'Quelque chose qu’on cache', en: 'Something people hide' },
+  { id: 'travel', fr: 'Un mot lié au voyage', en: 'A word linked to travel' },
+  { id: 'night', fr: 'Quelque chose lié à la nuit', en: 'Something linked to night' },
+  { id: 'job', fr: 'Un métier ou un rôle', en: 'A job or role' },
+  { id: 'emotion', fr: 'Une émotion ou un ressenti', en: 'An emotion or feeling' },
+  { id: 'metal', fr: 'Quelque chose en métal', en: 'Something made of metal' },
+  { id: 'water', fr: 'Quelque chose lié à l’eau', en: 'Something linked to water' },
+] as const;
