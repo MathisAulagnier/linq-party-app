@@ -1,4 +1,4 @@
-import { createAppServer } from './createAppServer.js';
+import { createAppServer, getLanIpv4Addresses } from './createAppServer.js';
 
 const PORT = Number(process.env.PORT ?? 3001);
 const { httpServer, io, manager } = createAppServer();
@@ -19,5 +19,11 @@ const cleanupInterval = setInterval(() => {
 cleanupInterval.unref();
 
 httpServer.listen(PORT, '0.0.0.0', () => {
-  console.log(`[linq-server] Listening on http://0.0.0.0:${PORT}`);
+  console.log(`[linq-server] Local:   http://localhost:${PORT}`);
+  const lanIps = getLanIpv4Addresses();
+  if (lanIps.length > 0) {
+    for (const ip of lanIps) {
+      console.log(`[linq-server] Network: http://${ip}:${PORT}`);
+    }
+  }
 });

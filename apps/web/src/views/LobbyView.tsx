@@ -16,6 +16,7 @@ import type { GameErrorCode, PlayerClientView, RoomConfig } from '@linq/shared';
 import { useI18n } from '../i18n/I18nContext.js';
 import { LangToggle } from '../components/LangToggle.js';
 import { AVATAR_META, initialsFromName } from '../utils/avatars.js';
+import { useJoinUrl } from '../hooks/useJoinUrl.js';
 
 interface LobbyViewProps {
   view: PlayerClientView;
@@ -39,7 +40,7 @@ export function LobbyView({
   const { t } = useI18n();
   const [copied, setCopied] = useState(false);
 
-  const joinUrl = `${window.location.origin}/?room=${view.roomCode}`;
+  const { joinUrl } = useJoinUrl(view.roomCode);
   const canStart = view.isHost && view.humanPlayerCount >= view.config.minPlayers;
 
   const handleCopy = async () => {
@@ -125,6 +126,9 @@ export function LobbyView({
             {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
             {copied ? t.copied : t.copyCode}
           </button>
+          <p className="mt-2 truncate font-mono text-[11px] text-slate-400">
+            {joinUrl}
+          </p>
         </div>
 
         <div className="shrink-0 rounded-2xl bg-white p-2.5 shadow-md">

@@ -5,6 +5,7 @@ import { useI18n } from '../i18n/I18nContext.js';
 import { LangToggle } from '../components/LangToggle.js';
 import { TableMap } from '../components/TableMap.js';
 import { useWakeLock } from '../hooks/useWakeLock.js';
+import { useJoinUrl } from '../hooks/useJoinUrl.js';
 
 interface TableDisplayViewProps {
   view: TableDisplayClientView;
@@ -21,7 +22,7 @@ export function TableDisplayView({
 }: TableDisplayViewProps) {
   const { t } = useI18n();
   const wakeLockActive = useWakeLock(true);
-  const joinUrl = `${window.location.origin}/?room=${view.roomCode}`;
+  const { joinUrl } = useJoinUrl(view.roomCode);
 
   const constraintText = view.missionConstraint
     ? view.missionConstraint[view.config.locale]
@@ -101,6 +102,9 @@ export function TableDisplayView({
                 <span className="font-bold text-white tabular-nums">
                   {view.humanPlayerCount} / {view.config.maxPlayers}
                 </span>
+              </p>
+              <p className="rounded-lg border border-obsidian-700 bg-obsidian-900/70 px-3 py-1.5 font-mono text-xs text-cyan-300">
+                {joinUrl}
               </p>
             </div>
           </div>
