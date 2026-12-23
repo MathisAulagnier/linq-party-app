@@ -52,6 +52,8 @@ export interface RoomConfig {
   enableMissionChief: boolean;
   enableSevenEightHint: boolean;
   turnTimerSec: number; // 0 = disabled
+  allowOralClues: boolean;
+  inPersonMode: boolean;
 }
 
 export const DEFAULT_ROOM_CONFIG: RoomConfig = {
@@ -63,6 +65,8 @@ export const DEFAULT_ROOM_CONFIG: RoomConfig = {
   enableMissionChief: true,
   enableSevenEightHint: true,
   turnTimerSec: 0,
+  allowOralClues: false,
+  inPersonMode: false,
 };
 
 export interface PublicPlayerView {
@@ -136,7 +140,7 @@ export interface LinqGameState {
 
 export type Viewer =
   | { kind: 'PLAYER'; playerId: string }
-  | { kind: 'TABLE_DISPLAY' };
+  | { kind: 'TABLE_DISPLAY'; isHost?: boolean };
 
 export interface BaseClientView {
   roomCode: string;
@@ -172,6 +176,7 @@ export interface PlayerClientView extends BaseClientView {
 
 export interface TableDisplayClientView extends BaseClientView {
   viewerKind: 'TABLE_DISPLAY';
+  isHost: boolean;
 }
 
 export type ClientView = PlayerClientView | TableDisplayClientView;
@@ -213,9 +218,10 @@ export interface ActionResponse<T = undefined> {
 }
 
 export interface CreateRoomPayload {
-  name: string;
-  avatar: AvatarId;
+  name?: string;
+  avatar?: AvatarId;
   locale: Locale;
+  role?: 'HOST_PLAYER' | 'TABLE_DISPLAY';
 }
 
 export interface JoinRoomPayload {
@@ -284,6 +290,7 @@ export interface ClientToServerEvents {
     ack?: (res: ActionResponse) => void
   ) => void;
   'game:nextRound': (ack?: (res: ActionResponse) => void) => void;
+  'game:nextInPersonRound': (ack?: (res: ActionResponse) => void) => void;
   'game:restart': (ack?: (res: ActionResponse) => void) => void;
 }
 

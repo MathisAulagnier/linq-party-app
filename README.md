@@ -19,20 +19,6 @@ npm start
 2. Ouvre `http://192.168.1.42:3001` sur l’ordinateur (et **pas** `localhost:3001`, afin que le QR Code contienne l’IP du Wi-Fi).
 3. Scanne le QR Code depuis chaque téléphone pour rejoindre la salle (3 à 8 joueurs + écran central optionnel).
 
-> Le serveur expose `/api/network` : même si tu ouvres `http://localhost:3001`, le QR Code remplace automatiquement `localhost` par l’IP locale détectée.
-
-## Jouer à distance / sans problème de pare-feu (Cloudflare Quick Tunnel)
-
-Si ton partage de connexion bloque les connexions entre appareils ou si des joueurs sont en 4G/5G :
-
-```bash
-npm run build
-npm run tunnel
-```
-*(Nécessite `cloudflared` : `brew install cloudflared` sur macOS ou `winget install Cloudflare.cloudflared` sur Windows.)*
-
-Ouvre l’URL `https://….trycloudflare.com` affichée dans le terminal : le QR Code, Socket.IO et le Screen Wake Lock mobile fonctionnent directement.
-
 ## Développement (rechargement à chaud)
 
 ```bash

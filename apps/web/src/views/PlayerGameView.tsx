@@ -33,6 +33,7 @@ interface PlayerGameViewProps {
   onSetReady: (ready: boolean) => Promise<unknown>;
   onSubmitVote: (targets: [string, string]) => Promise<unknown>;
   onNextRound: () => Promise<unknown>;
+  onNextInPersonRound: () => Promise<unknown>;
   onRestart: () => Promise<unknown>;
   onLeave: () => Promise<void>;
 }
@@ -48,6 +49,7 @@ export function PlayerGameView({
   onSetReady,
   onSubmitVote,
   onNextRound,
+  onNextInPersonRound,
   onRestart,
   onLeave,
 }: PlayerGameViewProps) {
@@ -262,28 +264,53 @@ export function PlayerGameView({
             </div>
 
             {isMyTurn && (
-              <form onSubmit={handleClueSubmit} className="flex gap-2">
-                <input
-                  id="clue-input"
-                  type="text"
-                  value={clue}
-                  onChange={(e) => {
-                    setClue(e.target.value);
-                    if (error) onClearError();
-                  }}
-                  placeholder={t.cluePlaceholder}
-                  autoFocus
-                  className="min-w-0 flex-1 rounded-xl border border-obsidian-600 bg-obsidian-900 px-4 py-3 text-base text-slate-100 placeholder:text-slate-500 focus:border-amber-500 focus:outline-none"
-                />
-                <button
-                  id="submit-clue-btn"
-                  type="submit"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-4 py-3 text-sm font-bold text-obsidian-950 hover:bg-amber-400"
-                >
-                  <Send className="h-4 w-4" />
-                  {t.sendClue}
-                </button>
-              </form>
+              <div className="space-y-2">
+                <form onSubmit={handleClueSubmit} className="flex gap-2">
+                  <input
+                    id="clue-input"
+                    type="text"
+                    value={clue}
+                    onChange={(e) => {
+                      setClue(e.target.value);
+                      if (error) onClearError();
+                    }}
+                    placeholder={t.cluePlaceholder}
+                    autoFocus
+                    className="min-w-0 flex-1 rounded-xl border border-obsidian-600 bg-obsidian-900 px-4 py-3 text-base text-slate-100 placeholder:text-slate-500 focus:border-amber-500 focus:outline-none"
+                  />
+                  <button
+                    id="submit-clue-btn"
+                    type="submit"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-4 py-3 text-sm font-bold text-obsidian-950 hover:bg-amber-400"
+                  >
+                    <Send className="h-4 w-4" />
+                    {t.sendClue}
+                  </button>
+                </form>
+                {(view.config.allowOralClues || view.config.inPersonMode) && (
+                  <button
+                    type="button"
+                    onClick={() => void onSubmitClue('')}
+                    className="w-full rounded-xl border border-obsidian-600 bg-obsidian-900/70 px-4 py-2.5 text-xs font-semibold text-slate-200 hover:border-amber-500/50 hover:text-amber-200"
+                  >
+                    {view.config.locale === 'fr'
+                      ? '🗣️ Mot dit à l’oral (passer l’écrit)'
+                      : '🗣️ Said orally (skip typing)'}
+                  </button>
+                )}
+              </div>
+            )}
+
+            {view.config.inPersonMode && view.isHost && (
+              <button
+                type="button"
+                onClick={() => void onNextInPersonRound()}
+                className="mt-3 w-full rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-2.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25"
+              >
+                {view.config.locale === 'fr'
+                  ? '🔄 Manche suivante (nouveau mot, élimination gérée entre nous)'
+                  : '🔄 Next round (new word, oral elimination)'}
+              </button>
             )}
           </section>
 

@@ -241,6 +241,12 @@ export function useLinqSocket(soundEnabled: boolean) {
     return res;
   }, []);
 
+  const nextInPersonRound = useCallback(async () => {
+    const res = await socketRef.current?.emitWithAck('game:nextInPersonRound');
+    if (res && !res.ok && res.error) setLastError(res.error);
+    return res;
+  }, []);
+
   const restartGame = useCallback(async () => {
     const res = await socketRef.current?.emitWithAck('game:restart');
     if (res && !res.ok && res.error) setLastError(res.error);
@@ -268,6 +274,7 @@ export function useLinqSocket(soundEnabled: boolean) {
     setReady,
     submitVote,
     nextRound,
+    nextInPersonRound,
     restartGame,
   };
 }

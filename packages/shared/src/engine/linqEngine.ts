@@ -433,15 +433,19 @@ export function submitClue(
     return { ok: false, state, error: 'PLAYER_NOT_FOUND' };
   }
 
-  const validation = validateClueWord(rawWord, {
-    secretWord: next.secretWord,
-    isSpy: player.secretRole === 'SPY',
-  });
-  if (!validation.valid) {
-    return { ok: false, state, error: validation.error };
+  const trimmed = rawWord.trim();
+  if ((next.config.allowOralClues || next.config.inPersonMode) && trimmed === '') {
+    player.words.push('🗣️');
+  } else {
+    const validation = validateClueWord(rawWord, {
+      secretWord: next.secretWord,
+      isSpy: player.secretRole === 'SPY',
+    });
+    if (!validation.valid) {
+      return { ok: false, state, error: validation.error };
+    }
+    player.words.push(trimmed);
   }
-
-  player.words.push(rawWord.trim());
 
   const requiredWords = next.phase === 'WORD_ROUND_1' ? 1 : 2;
   const allDone = getHumanPlayerIds(next).every((id) => (next.players[id]?.words.length ?? 0) >= requiredWords);
@@ -683,6 +687,18 @@ export function startNextRound(state: LinqGameState, rng: Rng = defaultRng): Eng
   return { ok: true, state: next };
 }
 
+export function startNextInPersonRound(state: LinqGameState, rng: Rng = defaultRng): EngineResult {
+  const next = cloneState(state);
+  if (!next.config.inPersonMode || next.phase === 'LOBBY' || next.phase === 'GAME_OVER') {
+    return { ok: false, state, error: 'INVALID_PHASE' };
+  }
+  if (next.tableOrder.length > 0) {
+    next.firstPlayerIndex = (next.firstPlayerIndex + 1) % next.tableOrder.length;
+  }
+  setupRound(next, rng);
+  return { ok: true, state: next };
+}
+
 function toPublicPlayerView(p: PlayerRecord): PublicPlayerView {
   return {
     id: p.id,
@@ -745,6 +761,7 @@ export function getClientView(state: LinqGameState, viewer: Viewer): ClientView 
     const tableView: TableDisplayClientView = {
       ...base,
       viewerKind: 'TABLE_DISPLAY',
+      isHost: Boolean(viewer.isHost),
     };
     return tableView;
   }

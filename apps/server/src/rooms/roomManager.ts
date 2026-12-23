@@ -13,6 +13,7 @@ import {
   selectMissionConstraint,
   setReadyToVote,
   startGame,
+  startNextInPersonRound,
   startNextRound,
   submitClue,
   submitVote,
@@ -35,6 +36,7 @@ export interface SessionEntry {
   roomCode: string;
   playerId: string | null;
   deviceRole: DeviceRole;
+  isHost?: boolean;
   socketId: string | null;
   connected: boolean;
   disconnectedAt: number | null;
@@ -138,18 +140,25 @@ export class RoomManager {
     return results;
   }
 
+  private isSessionHost(session: SessionEntry): boolean {
+    return session.deviceRole === 'HOST_PLAYER' || Boolean(session.isHost);
+  }
+
   getViewForSession(session: SessionEntry): ClientView | null {
     const room = this.rooms.get(session.roomCode);
     if (!room) return null;
     if (session.deviceRole === 'TABLE_DISPLAY' || !session.playerId) {
-      return LinqGameEngine.getClientView(room.state, { kind: 'TABLE_DISPLAY' });
+      return LinqGameEngine.getClientView(room.state, {
+        kind: 'TABLE_DISPLAY',
+        isHost: Boolean(session.isHost),
+      });
     }
     return getClientView(room.state, { kind: 'PLAYER', playerId: session.playerId });
   }
 
   createRoom(
     socketId: string,
-    payload: { name: string; avatar: AvatarId; locale: Locale }
+    payload: { name?: string; avatar?: AvatarId; locale: Locale; role?: 'HOST_PLAYER' | 'TABLE_DISPLAY' }
   ): ActionResponse<JoinRoomResponseData> {
     const code = generateRoomCode(new Set(this.rooms.keys()));
     const config: RoomConfig = {
@@ -157,23 +166,57 @@ export class RoomManager {
       locale: payload.locale,
     };
     const initial = LinqGameEngine.createInitialState(code, config);
+    const sessionToken = generateToken();
+
+    if (payload.role === 'TABLE_DISPLAY') {
+      initial.hasCenterScreen = true;
+      const session: SessionEntry = {
+        sessionToken,
+        roomCode: code,
+        playerId: null,
+        deviceRole: 'TABLE_DISPLAY',
+        isHost: true,
+        socketId,
+        connected: true,
+        disconnectedAt: null,
+      };
+      const room: RoomRecord = {
+        code,
+        state: initial,
+        sessionTokens: new Set([sessionToken]),
+        lastActivityAt: Date.now(),
+      };
+      this.rooms.set(code, room);
+      this.sessions.set(sessionToken, session);
+      this.socketToToken.set(socketId, sessionToken);
+      return {
+        ok: true,
+        data: {
+          roomCode: code,
+          sessionToken,
+          playerId: null,
+          deviceRole: 'TABLE_DISPLAY',
+        },
+      };
+    }
+
     const playerId = generatePlayerId();
     const added = addPlayer(initial, {
       id: playerId,
-      name: payload.name,
-      avatar: payload.avatar,
+      name: payload.name ?? 'Host',
+      avatar: payload.avatar ?? 'amber_fox',
       isHost: true,
     });
     if (!added.ok) {
       return { ok: false, error: added.error };
     }
 
-    const sessionToken = generateToken();
     const session: SessionEntry = {
       sessionToken,
       roomCode: code,
       playerId,
       deviceRole: 'HOST_PLAYER',
+      isHost: true,
       socketId,
       connected: true,
       disconnectedAt: null,
@@ -398,7 +441,7 @@ export class RoomManager {
   updateConfig(socketId: string, patch: Partial<RoomConfig>): ActionResponse {
     const ctx = this.getAuthorizedContext(socketId);
     if (!ctx) return { ok: false, error: 'SESSION_INVALID' };
-    if (ctx.session.deviceRole !== 'HOST_PLAYER') return { ok: false, error: 'NOT_HOST' };
+    if (!this.isSessionHost(ctx.session)) return { ok: false, error: 'NOT_HOST' };
     const res = updateConfig(ctx.room.state, patch);
     if (!res.ok) return { ok: false, error: res.error };
     ctx.room.state = res.state;
@@ -409,7 +452,7 @@ export class RoomManager {
   reorderTable(socketId: string, newOrder: string[]): ActionResponse {
     const ctx = this.getAuthorizedContext(socketId);
     if (!ctx) return { ok: false, error: 'SESSION_INVALID' };
-    if (ctx.session.deviceRole !== 'HOST_PLAYER') return { ok: false, error: 'NOT_HOST' };
+    if (!this.isSessionHost(ctx.session)) return { ok: false, error: 'NOT_HOST' };
     const res = reorderTable(ctx.room.state, newOrder);
     if (!res.ok) return { ok: false, error: res.error };
     ctx.room.state = res.state;
@@ -423,7 +466,7 @@ export class RoomManager {
   ): ActionResponse<{ kickedSocketId: string | null }> {
     const ctx = this.getAuthorizedContext(socketId);
     if (!ctx) return { ok: false, error: 'SESSION_INVALID' };
-    if (ctx.session.deviceRole !== 'HOST_PLAYER') return { ok: false, error: 'NOT_HOST' };
+    if (!this.isSessionHost(ctx.session)) return { ok: false, error: 'NOT_HOST' };
     if (ctx.session.playerId === targetPlayerId) return { ok: false, error: 'PLAYER_NOT_FOUND' };
 
     let kickedSocketId: string | null = null;
@@ -457,7 +500,7 @@ export class RoomManager {
   startGame(socketId: string): ActionResponse {
     const ctx = this.getAuthorizedContext(socketId);
     if (!ctx) return { ok: false, error: 'SESSION_INVALID' };
-    if (ctx.session.deviceRole !== 'HOST_PLAYER') return { ok: false, error: 'NOT_HOST' };
+    if (!this.isSessionHost(ctx.session)) return { ok: false, error: 'NOT_HOST' };
     const res = startGame(ctx.room.state);
     if (!res.ok) return { ok: false, error: res.error };
     ctx.room.state = res.state;
@@ -488,7 +531,7 @@ export class RoomManager {
   beginRound1(socketId: string): ActionResponse {
     const ctx = this.getAuthorizedContext(socketId);
     if (!ctx) return { ok: false, error: 'SESSION_INVALID' };
-    if (ctx.session.deviceRole !== 'HOST_PLAYER') return { ok: false, error: 'NOT_HOST' };
+    if (!this.isSessionHost(ctx.session)) return { ok: false, error: 'NOT_HOST' };
     const res = beginWordRound1(ctx.room.state);
     if (!res.ok) return { ok: false, error: res.error };
     ctx.room.state = res.state;
@@ -529,8 +572,19 @@ export class RoomManager {
   nextRound(socketId: string): ActionResponse {
     const ctx = this.getAuthorizedContext(socketId);
     if (!ctx) return { ok: false, error: 'SESSION_INVALID' };
-    if (ctx.session.deviceRole !== 'HOST_PLAYER') return { ok: false, error: 'NOT_HOST' };
+    if (!this.isSessionHost(ctx.session)) return { ok: false, error: 'NOT_HOST' };
     const res = startNextRound(ctx.room.state);
+    if (!res.ok) return { ok: false, error: res.error };
+    ctx.room.state = res.state;
+    this.touch(ctx.room);
+    return { ok: true };
+  }
+
+  nextInPersonRound(socketId: string): ActionResponse {
+    const ctx = this.getAuthorizedContext(socketId);
+    if (!ctx) return { ok: false, error: 'SESSION_INVALID' };
+    if (!this.isSessionHost(ctx.session)) return { ok: false, error: 'NOT_HOST' };
+    const res = startNextInPersonRound(ctx.room.state);
     if (!res.ok) return { ok: false, error: res.error };
     ctx.room.state = res.state;
     this.touch(ctx.room);
@@ -540,7 +594,7 @@ export class RoomManager {
   restartGame(socketId: string): ActionResponse {
     const ctx = this.getAuthorizedContext(socketId);
     if (!ctx) return { ok: false, error: 'SESSION_INVALID' };
-    if (ctx.session.deviceRole !== 'HOST_PLAYER') return { ok: false, error: 'NOT_HOST' };
+    if (!this.isSessionHost(ctx.session)) return { ok: false, error: 'NOT_HOST' };
     const res = restartGame(ctx.room.state);
     if (!res.ok) return { ok: false, error: res.error };
     ctx.room.state = res.state;

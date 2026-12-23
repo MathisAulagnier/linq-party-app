@@ -165,6 +165,16 @@ export function registerSocketHandlers(io: TypedIO, manager: RoomManager): void 
       ack?.(res);
     });
 
+    socket.on('game:nextInPersonRound', (ack) => {
+      const session = manager.getSessionBySocket(socket.id);
+      const res = manager.nextInPersonRound(socket.id);
+      if (res.ok && session) {
+        broadcastRoomState(io, manager, session.roomCode);
+        emitSoundToDisplayOrRoom(io, session.roomCode, 'round_start');
+      }
+      ack?.(res);
+    });
+
     socket.on('game:restart', (ack) => {
       const session = manager.getSessionBySocket(socket.id);
       const res = manager.restartGame(socket.id);

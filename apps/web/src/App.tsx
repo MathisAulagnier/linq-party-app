@@ -35,6 +35,12 @@ function LinqApp() {
         view={linq.view}
         soundEnabled={soundEnabled}
         onToggleSound={() => setSoundEnabled((prev) => !prev)}
+        onUpdateConfig={linq.updateConfig}
+        onStartGame={linq.startGame}
+        onBeginRound1={linq.beginRound1}
+        onNextRound={linq.nextRound}
+        onNextInPersonRound={linq.nextInPersonRound}
+        onRestart={linq.restartGame}
         onLeave={linq.leaveRoom}
       />
     );
@@ -66,6 +72,7 @@ function LinqApp() {
       onSetReady={linq.setReady}
       onSubmitVote={linq.submitVote}
       onNextRound={linq.nextRound}
+      onNextInPersonRound={linq.nextInPersonRound}
       onRestart={linq.restartGame}
       onLeave={linq.leaveRoom}
     />

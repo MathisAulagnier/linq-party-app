@@ -1,6 +1,6 @@
 import { QRCodeSVG } from 'qrcode.react';
 import { LogOut, Sparkles, Sun, Trophy, Volume2, VolumeX } from 'lucide-react';
-import type { TableDisplayClientView } from '@linq/shared';
+import type { RoomConfig, TableDisplayClientView } from '@linq/shared';
 import { useI18n } from '../i18n/I18nContext.js';
 import { LangToggle } from '../components/LangToggle.js';
 import { TableMap } from '../components/TableMap.js';
@@ -11,6 +11,12 @@ interface TableDisplayViewProps {
   view: TableDisplayClientView;
   soundEnabled: boolean;
   onToggleSound: () => void;
+  onUpdateConfig: (patch: Partial<RoomConfig>) => Promise<unknown>;
+  onStartGame: () => Promise<unknown>;
+  onBeginRound1: () => Promise<unknown>;
+  onNextRound: () => Promise<unknown>;
+  onNextInPersonRound: () => Promise<unknown>;
+  onRestart: () => Promise<unknown>;
   onLeave: () => Promise<void>;
 }
 
@@ -18,6 +24,12 @@ export function TableDisplayView({
   view,
   soundEnabled,
   onToggleSound,
+  onUpdateConfig,
+  onStartGame,
+  onBeginRound1,
+  onNextRound,
+  onNextInPersonRound,
+  onRestart,
   onLeave,
 }: TableDisplayViewProps) {
   const { t } = useI18n();
@@ -184,6 +196,84 @@ export function TableDisplayView({
           </div>
         )}
       </main>
+
+      {view.isHost && (
+        <footer className="mt-4 flex flex-wrap items-center justify-center gap-3 rounded-2xl border border-amber-500/30 bg-obsidian-900/90 px-4 py-3">
+          {view.phase === 'LOBBY' && (
+            <>
+              <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-200">
+                <input
+                  type="checkbox"
+                  checked={view.config.allowOralClues}
+                  onChange={(e) => void onUpdateConfig({ allowOralClues: e.target.checked })}
+                  className="h-4 w-4 accent-amber-500"
+                />
+                {view.config.locale === 'fr' ? 'Indices à l’oral' : 'Oral clues'}
+              </label>
+              <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-200">
+                <input
+                  type="checkbox"
+                  checked={view.config.inPersonMode}
+                  onChange={(e) =>
+                    void onUpdateConfig({
+                      inPersonMode: e.target.checked,
+                      allowOralClues: e.target.checked ? true : view.config.allowOralClues,
+                    })
+                  }
+                  className="h-4 w-4 accent-amber-500"
+                />
+                {view.config.locale === 'fr' ? 'Mode présentiel' : 'In-person mode'}
+              </label>
+              <button
+                type="button"
+                disabled={view.humanPlayerCount < view.config.minPlayers}
+                onClick={() => void onStartGame()}
+                className="rounded-xl bg-amber-500 px-4 py-2 font-display text-xs font-bold uppercase tracking-wider text-obsidian-950 hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                {t.startGame} ({view.humanPlayerCount}/{view.config.minPlayers}+)
+              </button>
+            </>
+          )}
+          {view.phase === 'ROLE_REVEAL' && (
+            <button
+              type="button"
+              onClick={() => void onBeginRound1()}
+              className="rounded-xl bg-amber-500 px-4 py-2 font-display text-xs font-bold uppercase tracking-wider text-obsidian-950 hover:bg-amber-400"
+            >
+              {t.beginRound1}
+            </button>
+          )}
+          {view.config.inPersonMode && view.phase !== 'LOBBY' && view.phase !== 'GAME_OVER' && (
+            <button
+              type="button"
+              onClick={() => void onNextInPersonRound()}
+              className="rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25"
+            >
+              {view.config.locale === 'fr'
+                ? '🔄 Manche suivante (nouveau mot)'
+                : '🔄 Next round (new word)'}
+            </button>
+          )}
+          {view.phase === 'ROUND_RESULTS' && (
+            <button
+              type="button"
+              onClick={() => void onNextRound()}
+              className="rounded-xl bg-amber-500 px-4 py-2 font-display text-xs font-bold uppercase tracking-wider text-obsidian-950 hover:bg-amber-400"
+            >
+              {t.nextRound}
+            </button>
+          )}
+          {view.phase === 'GAME_OVER' && (
+            <button
+              type="button"
+              onClick={() => void onRestart()}
+              className="rounded-xl bg-amber-500 px-4 py-2 font-display text-xs font-bold uppercase tracking-wider text-obsidian-950 hover:bg-amber-400"
+            >
+              {t.playAgain}
+            </button>
+          )}
+        </footer>
+      )}
     </div>
   );
 }

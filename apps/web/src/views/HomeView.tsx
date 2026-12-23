@@ -41,6 +41,7 @@ export function HomeView({
   const [roomCode, setRoomCode] = useState(initialCode);
   const [avatar, setAvatar] = useState<AvatarId>(AVATAR_IDS[0]!);
   const [roomLocale, setRoomLocale] = useState<Locale>(locale);
+  const [hostRole, setHostRole] = useState<'HOST_PLAYER' | 'TABLE_DISPLAY'>('HOST_PLAYER');
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -49,7 +50,11 @@ export function HomeView({
     setSubmitting(true);
     try {
       if (tab === 'create') {
-        await onCreate({ name, avatar, locale: roomLocale });
+        await onCreate(
+          hostRole === 'TABLE_DISPLAY'
+            ? { locale: roomLocale, role: 'TABLE_DISPLAY' }
+            : { name, avatar, locale: roomLocale, role: 'HOST_PLAYER' }
+        );
       } else if (tab === 'join') {
         await onJoinPlayer({ roomCode: roomCode.toUpperCase(), name, avatar });
       } else {
@@ -143,7 +148,34 @@ export function HomeView({
               </div>
             )}
 
-            {tab !== 'display' && (
+            {tab === 'create' && (
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setHostRole('HOST_PLAYER')}
+                  className={`rounded-xl border px-3 py-2 text-xs font-medium transition-all ${
+                    hostRole === 'HOST_PLAYER'
+                      ? 'border-amber-500/70 bg-amber-500/15 text-amber-200'
+                      : 'border-slate-800 bg-obsidian-950/60 text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  {locale === 'fr' ? '🎮 Host + Joueur' : '🎮 Host + Player'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setHostRole('TABLE_DISPLAY')}
+                  className={`rounded-xl border px-3 py-2 text-xs font-medium transition-all ${
+                    hostRole === 'TABLE_DISPLAY'
+                      ? 'border-amber-500/70 bg-amber-500/15 text-amber-200'
+                      : 'border-slate-800 bg-obsidian-950/60 text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  {locale === 'fr' ? '📺 Écran central seul' : '📺 Center Screen Only'}
+                </button>
+              </div>
+            )}
+
+            {(tab === 'join' || (tab === 'create' && hostRole === 'HOST_PLAYER')) && (
               <>
                 <div>
                   <label

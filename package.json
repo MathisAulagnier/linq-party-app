@@ -12,8 +12,7 @@
     "build": "npm run build --workspace=@linq/shared && npm run build --workspace=@linq/server && npm run build --workspace=@linq/web",
     "typecheck": "npm run typecheck --workspace=@linq/shared && npm run typecheck --workspace=@linq/server && npm run typecheck --workspace=@linq/web",
     "test": "npm run test --workspace=@linq/shared && npm run test --workspace=@linq/server",
-    "start": "npm run start --workspace=@linq/server",
-    "tunnel": "node scripts/start-tunnel.mjs"
+    "start": "npm run start --workspace=@linq/server"
   },
   "devDependencies": {
     "concurrently": "^9.1.2",

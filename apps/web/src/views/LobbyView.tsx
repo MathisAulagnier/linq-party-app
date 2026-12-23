@@ -316,6 +316,41 @@ export function LobbyView({
               className="h-4 w-4 accent-amber-500"
             />
           </label>
+
+          <label className="flex cursor-pointer items-center justify-between py-1">
+            <span className="text-slate-300">
+              {view.config.locale === 'fr'
+                ? 'Indices à l’oral possibles (pas obligé d’écrire)'
+                : 'Allow oral clues (typing optional)'}
+            </span>
+            <input
+              type="checkbox"
+              disabled={!view.isHost}
+              checked={view.config.allowOralClues}
+              onChange={(e) => void onUpdateConfig({ allowOralClues: e.target.checked })}
+              className="h-4 w-4 accent-amber-500"
+            />
+          </label>
+
+          <label className="flex cursor-pointer items-center justify-between py-1">
+            <span className="text-slate-300">
+              {view.config.locale === 'fr'
+                ? 'Mode présentiel (autour d’une table, élimination entre nous)'
+                : 'In-person mode (around a table, oral elimination)'}
+            </span>
+            <input
+              type="checkbox"
+              disabled={!view.isHost}
+              checked={view.config.inPersonMode}
+              onChange={(e) =>
+                void onUpdateConfig({
+                  inPersonMode: e.target.checked,
+                  allowOralClues: e.target.checked ? true : view.config.allowOralClues,
+                })
+              }
+              className="h-4 w-4 accent-amber-500"
+            />
+          </label>
         </div>
       </section>
 
