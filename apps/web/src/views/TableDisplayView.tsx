@@ -201,7 +201,53 @@ export function TableDisplayView({
         <footer className="mt-4 flex flex-wrap items-center justify-center gap-3 rounded-2xl border border-amber-500/30 bg-obsidian-900/90 px-4 py-3">
           {view.phase === 'LOBBY' && (
             <>
-              <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-200">
+              <label className="flex items-center gap-1.5 text-xs text-slate-200">
+                <span>{t.targetScore}:</span>
+                <select
+                  value={view.config.targetScore}
+                  onChange={(e) => void onUpdateConfig({ targetScore: Number(e.target.value) })}
+                  className="rounded-lg border border-obsidian-600 bg-obsidian-800 px-2 py-1 text-xs text-slate-100"
+                >
+                  {[2, 3, 5, 7, 10].map((n) => (
+                    <option key={n} value={n}>
+                      {n}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="flex items-center gap-1.5 text-xs text-slate-200">
+                <span>{t.turnTimer}:</span>
+                <select
+                  value={view.config.turnTimerSec}
+                  onChange={(e) => void onUpdateConfig({ turnTimerSec: Number(e.target.value) })}
+                  className="rounded-lg border border-obsidian-600 bg-obsidian-800 px-2 py-1 text-xs text-slate-100"
+                >
+                  {[0, 15, 30, 45, 60].map((sec) => (
+                    <option key={sec} value={sec}>
+                      {sec === 0 ? '∞' : `${sec}s`}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="flex cursor-pointer items-center gap-1.5 text-xs text-slate-200">
+                <input
+                  type="checkbox"
+                  checked={view.config.enableMissionChief}
+                  onChange={(e) => void onUpdateConfig({ enableMissionChief: e.target.checked })}
+                  className="h-4 w-4 accent-amber-500"
+                />
+                {t.missionChiefOption}
+              </label>
+              <label className="flex cursor-pointer items-center gap-1.5 text-xs text-slate-200">
+                <input
+                  type="checkbox"
+                  checked={view.config.enableSevenEightHint}
+                  onChange={(e) => void onUpdateConfig({ enableSevenEightHint: e.target.checked })}
+                  className="h-4 w-4 accent-amber-500"
+                />
+                {t.sevenEightHintOption}
+              </label>
+              <label className="flex cursor-pointer items-center gap-1.5 text-xs text-slate-200">
                 <input
                   type="checkbox"
                   checked={view.config.allowOralClues}
@@ -210,7 +256,7 @@ export function TableDisplayView({
                 />
                 {view.config.locale === 'fr' ? 'Indices à l’oral' : 'Oral clues'}
               </label>
-              <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-200">
+              <label className="flex cursor-pointer items-center gap-1.5 text-xs text-slate-200">
                 <input
                   type="checkbox"
                   checked={view.config.inPersonMode}
